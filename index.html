@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>GARGENTIC</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="stylesheet" href="css/style.css?v=3">
+</head>
+<body>
+<div id="wrap">
+  <canvas id="gl-canvas" aria-label="GARGENTIC 3D world"></canvas>
+  <canvas id="hud-canvas" aria-hidden="true"></canvas>
+  <div id="vhs-overlay" aria-hidden="true"></div>
+
+  <div id="pointer-hint" class="hidden" role="status">
+    CLICK SCREEN TO LOCK MOUSE &nbsp;·&nbsp; OR DRAG / USE ARROWS TO LOOK
+  </div>
+
+  <div id="caption" class="hidden" aria-live="polite"></div>
+
+  <!-- TITLE SCREEN (floats over live 3D flickering dark hallway) -->
+  <section id="screen-title" class="overlay-screen" aria-label="Title screen">
+    <div class="title-scrim"></div>
+    <div class="title-content">
+      <p class="eyebrow">3:14 AM &nbsp;·&nbsp; MONDAY NEVER ENDED</p>
+      <h1 class="title-glitch" data-text="GARGENTIC">GARGENTIC</h1>
+      <p class="title-sub">Gather the ingredients. Bake the lasagna before he loses his patience.</p>
+
+      <div class="title-actions">
+        <button id="btn-begin" class="btn btn-primary" type="button">BEGIN</button>
+        <button id="btn-title-settings" class="btn btn-ghost" type="button" aria-expanded="false" aria-controls="title-settings-drawer">SETTINGS</button>
+      </div>
+
+      <div id="title-settings-drawer" class="settings-drawer hidden" aria-label="Settings">
+        <div class="settings-grid">
+          <label class="setting-row" for="title-sens">
+            <span class="setting-label">Mouse Sensitivity</span>
+            <span class="setting-control">
+              <input id="title-sens" data-setting="sensitivity" type="range" min="0.3" max="2.5" step="0.05" value="1.0">
+              <output id="title-sens-val" data-setting-val="sensitivity">1.00</output>
+            </span>
+          </label>
+          <label class="setting-row" for="title-vol">
+            <span class="setting-label">Master Volume</span>
+            <span class="setting-control">
+              <input id="title-vol" data-setting="volume" type="range" min="0" max="100" step="1" value="85">
+              <output id="title-vol-val" data-setting-val="volume">85%</output>
+            </span>
+          </label>
+          <div class="setting-row">
+            <span class="setting-label">VHS / Film Grain</span>
+            <button id="title-vhs" data-toggle="vhsEnabled" class="btn-toggle is-on" type="button" aria-pressed="true">ON</button>
+          </div>
+          <div class="setting-row">
+            <span class="setting-label">Invert Y-Axis</span>
+            <button id="title-invert" data-toggle="invertY" class="btn-toggle" type="button" aria-pressed="false">OFF</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="title-footer">
+        <div class="controls-strip" aria-label="Controls">
+          <span><kbd>WASD</kbd> Move</span>
+          <span><kbd>Mouse</kbd> / <kbd>Arrows</kbd> Look</span>
+          <span><kbd>Shift</kbd> Sprint</span>
+          <span><kbd>C</kbd> / <kbd>Ctrl</kbd> Crouch</span>
+          <span><kbd>F</kbd> Light</span>
+          <span><kbd>E</kbd> Interact / Oven / Breaker</span>
+          <span><kbd>P</kbd> / <kbd>Esc</kbd> Pause</span>
+          <span><kbd>M</kbd> Mute</span>
+        </div>
+        <p class="audio-note">Headphones strongly recommended for 3D spatial audio.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- STORY PROLOGUE -->
+  <section id="screen-story" class="overlay-screen hidden" aria-label="Story prologue">
+    <div class="story-scrim"></div>
+    <div class="story-content">
+      <div class="story-lines">
+        <p class="story-line">Jon left the house three Mondays ago.</p>
+        <p class="story-line">The kitchen oven is cold. The recipe calls for eight pieces.</p>
+        <p class="story-line">Carry them two at a time. Keep your light off his face.</p>
+        <p class="story-line story-emphasis">Start the oven. Restore the breaker. Serve it before time runs out.</p>
+      </div>
+      <div class="story-actions">
+        <button id="btn-story-continue" class="btn btn-primary" type="button">
+          CONTINUE <span class="key-hint">[ENTER]</span>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- PAUSED OVERLAY -->
+  <section id="screen-paused" class="overlay-screen hidden" aria-label="Pause menu">
+    <div class="glass-panel pause-panel">
+      <div class="panel-header">
+        <p class="eyebrow">3:14 AM</p>
+        <h2>PAUSED</h2>
+        <p class="panel-sub">He is still listening.</p>
+      </div>
+
+      <div class="pause-actions">
+        <button id="btn-resume" class="btn btn-primary" type="button">RESUME</button>
+        <button id="btn-restart" class="btn btn-ghost" type="button">RESTART</button>
+        <button id="btn-pause-title" class="btn btn-ghost" type="button">TITLE</button>
+      </div>
+
+      <div class="panel-divider"></div>
+
+      <div class="settings-section">
+        <h3 class="section-heading">SETTINGS</h3>
+        <div class="settings-grid">
+          <label class="setting-row" for="pause-sens">
+            <span class="setting-label">Mouse Sensitivity</span>
+            <span class="setting-control">
+              <input id="pause-sens" data-setting="sensitivity" type="range" min="0.3" max="2.5" step="0.05" value="1.0">
+              <output id="pause-sens-val" data-setting-val="sensitivity">1.00</output>
+            </span>
+          </label>
+          <label class="setting-row" for="pause-vol">
+            <span class="setting-label">Master Volume</span>
+            <span class="setting-control">
+              <input id="pause-vol" data-setting="volume" type="range" min="0" max="100" step="1" value="85">
+              <output id="pause-vol-val" data-setting-val="volume">85%</output>
+            </span>
+          </label>
+          <div class="setting-row">
+            <span class="setting-label">VHS / Film Grain</span>
+            <button id="pause-vhs" data-toggle="vhsEnabled" class="btn-toggle is-on" type="button" aria-pressed="true">ON</button>
+          </div>
+          <div class="setting-row">
+            <span class="setting-label">Invert Y-Axis</span>
+            <button id="pause-invert" data-toggle="invertY" class="btn-toggle" type="button" aria-pressed="false">OFF</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel-divider"></div>
+
+      <div class="controls-ref">
+        <h3 class="section-heading">CONTROLS</h3>
+        <div class="controls-ref-grid">
+          <div><kbd>WASD</kbd><span>Move</span></div>
+          <div><kbd>Mouse / Arrows</kbd><span>Look</span></div>
+          <div><kbd>Shift</kbd><span>Sprint</span></div>
+          <div><kbd>C / Ctrl</kbd><span>Crouch</span></div>
+          <div><kbd>F</kbd><span>Flashlight</span></div>
+          <div><kbd>E</kbd><span>Interact / Oven / Breaker</span></div>
+          <div><kbd>P / Esc</kbd><span>Pause</span></div>
+          <div><kbd>M</kbd><span>Mute</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- GAME OVER -->
+  <section id="screen-gameover" class="overlay-screen hidden" aria-label="Game over">
+    <div class="gameover-scrim"></div>
+    <div class="glass-panel end-panel end-gameover">
+      <p id="go-eyebrow" class="eyebrow eyebrow-crimson">SIGNAL LOST</p>
+      <h2 id="go-title" class="end-title-crimson">CONSUMED</h2>
+      <p id="go-sub" class="panel-sub">Monday has claimed another.</p>
+
+      <div class="stats-grid">
+        <div class="stat-cell">
+          <span class="stat-label">Ingredients</span>
+          <span id="go-ingredients" class="stat-value">0 / 8</span>
+        </div>
+        <div class="stat-cell">
+          <span class="stat-label">Time Survived</span>
+          <span id="go-time" class="stat-value">0:00</span>
+        </div>
+        <div class="stat-cell">
+          <span class="stat-label">Blackouts Endured</span>
+          <span id="go-blackouts" class="stat-value">0</span>
+        </div>
+      </div>
+
+      <div class="end-actions">
+        <button id="btn-go-retry" class="btn btn-primary btn-crimson" type="button">TRY AGAIN</button>
+        <button id="btn-go-menu" class="btn btn-ghost" type="button">MAIN MENU</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- VICTORY -->
+  <section id="screen-victory" class="overlay-screen hidden" aria-label="Victory">
+    <div class="victory-scrim"></div>
+    <div class="glass-panel end-panel end-victory">
+      <p class="eyebrow eyebrow-dawn">3:20 AM · KITCHEN OVEN</p>
+      <h2 class="end-title-dawn">THE LASAGNA IS SERVED</h2>
+      <p class="panel-sub">He smells the crust. Run while he eats.</p>
+
+      <div class="rank-badge-wrap">
+        <span class="rank-caption">SURVIVAL RANK</span>
+        <span id="vic-rank" class="rank-badge">A</span>
+      </div>
+
+      <div class="stats-grid stats-grid-4">
+        <div class="stat-cell">
+          <span class="stat-label">Time Left</span>
+          <span id="vic-time" class="stat-value">0:00</span>
+        </div>
+        <div class="stat-cell">
+          <span class="stat-label">Lives Left</span>
+          <span id="vic-lives" class="stat-value">3 / 3</span>
+        </div>
+        <div class="stat-cell">
+          <span class="stat-label">Blackouts</span>
+          <span id="vic-blackouts" class="stat-value">0</span>
+        </div>
+        <div class="stat-cell">
+          <span class="stat-label">Ingredients</span>
+          <span id="vic-ingredients" class="stat-value">8 / 8</span>
+        </div>
+      </div>
+
+      <div class="end-actions">
+        <button id="btn-vic-again" class="btn btn-primary btn-amber" type="button">PLAY AGAIN</button>
+        <button id="btn-vic-menu" class="btn btn-ghost" type="button">MAIN MENU</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- WEBGL2 / INIT ERROR -->
+  <section id="screen-error" class="overlay-screen hidden" aria-label="Error">
+    <div class="glass-panel end-panel end-gameover">
+      <p class="eyebrow eyebrow-crimson">RENDERER INITIALIZATION FAILED</p>
+      <h2 class="end-title-crimson">WEBGL2 REQUIRED</h2>
+      <p id="error-message" class="panel-sub">Unable to initialize the 3D WebGL2 rendering context.</p>
+      <p class="error-hint">Ensure hardware acceleration is enabled and use a modern Chromium, Firefox, or Safari browser.</p>
+    </div>
+  </section>
+</div>
+
+<script src="js/assetdata.js?v=3"></script>
+<script src="js/level.js?v=3"></script>
+<script src="js/textures.js?v=3"></script>
+<script src="js/garfield_rig.js?v=3"></script>
+<script src="js/scene3d.js?v=3"></script>
+<script src="js/renderer.js?v=3"></script>
+<script src="js/audio.js?v=3"></script>
+<script src="js/ai.js?v=3"></script>
+<script src="js/ui.js?v=3"></script>
+<script src="js/main.js?v=3"></script>
+</body>
+</html>
